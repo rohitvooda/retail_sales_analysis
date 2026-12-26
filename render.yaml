@@ -1,7 +1,7 @@
 # Render Blueprint for one-click cloud deployment (Free/Starter tiers).
-# Connect your GitHub repo on https://dashboard.render.com -> New -> Blueprint.
-# After deploy, set API_BASE_URL on shelfsense-dashboard to the public HTTPS URL
-# of shelfsense-api (e.g. https://shelfsense-api.onrender.com) and update CORS_ORIGINS.
+# Open https://render.com/deploy?repo=https://github.com/rohitvooda/retail_sales_analysis
+# Serves the Three.js 3D landing site (/), full mobile/desktop store app (/app),
+# and FastAPI backend + WebSockets on a single HTTPS URL backed by PostgreSQL 16.
 
 databases:
   - name: shelfsense-db
@@ -16,7 +16,7 @@ services:
     runtime: docker
     plan: free
     healthCheckPath: /health
-    dockerCommand: uvicorn src.backend.main:app --host 0.0.0.0 --port $PORT
+    dockerCommand: sh -c "uvicorn src.backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"
     envVars:
       - key: APP_ENV
         value: production
@@ -36,12 +36,3 @@ services:
         value: "true"
       - key: CORS_ORIGINS
         value: "*"
-
-  - type: web
-    name: shelfsense-dashboard
-    runtime: docker
-    plan: free
-    dockerCommand: streamlit run src/frontend/app.py --server.port=$PORT --server.address=0.0.0.0 --server.headless=true
-    envVars:
-      - key: API_BASE_URL
-        value: https://shelfsense-api.onrender.com
