@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>ShelfSense — Store App</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f3ee;
+      --card: #ffffff;
+      --ink: #0c1f1c;
+      --muted: #5a6f6a;
+      --line: rgba(12, 31, 28, 0.09);
+      --teal: #0f766e;
+      --teal-soft: #e6f4f1;
+      --mint: #14b8a6;
+      --coral: #dc2626;
+      --coral-soft: #fef2f2;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(15, 118, 110, 0.055) 0.9px, transparent 0.9px);
+      background-size: 18px 18px;
+      color: var(--ink);
+      min-height: 100svh;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; letter-spacing: -0.025em; }
+
+    /* Shell layout: left rail on desktop, bottom bar on mobile */
+    .shell { display: flex; min-height: 100svh; }
+    .sidebar {
+      width: 248px;
+      background: linear-gradient(180deg, #062521 0%, #0a352f 100%);
+      color: #fff;
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800; font-size: 1.15rem;
+      padding: 4px 10px 22px; color: #fff; text-decoration: none;
+    }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(135deg, #2dd4bf, #0f766e);
+      display: grid; place-items: center; font-size: 16px;
+    }
+    .nav-btn {
+      display: flex; align-items: center; gap: 12px;
+      width: 100%; border: none; background: transparent;
+      color: rgba(255,255,255,0.72); font-family: inherit;
+      font-size: 0.92rem; font-weight: 600;
+      padding: 11px 14px; border-radius: 12px; cursor: pointer;
+      margin-bottom: 4px; text-align: left; transition: 0.16s;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .nav-btn.active { background: #14b8a6; color: #04211d; }
+    .side-foot {
+      margin-top: auto;
+      padding: 14px 10px 2px;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.8rem; color: rgba(255,255,255,0.68);
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      margin-left: 248px;
+      padding: 24px 28px 60px;
+      max-width: calc(100% - 248px);
+      overflow-x: hidden;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+    }
+    .topbar h1 { font-size: 1.55rem; font-weight: 800; }
+    .topbar p { color: var(--muted); font-size: 0.88rem; margin-top: 2px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 12px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700;
+    }
+    .b-now { background: var(--coral-soft); color: var(--coral); border: 1px solid #fecaca; }
+    .b-soon { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .b-ok { background: var(--green-soft); color: var(--green); border: 1px solid #bbf7d0; }
+    .b-teal { background: var(--teal-soft); color: var(--teal); border: 1px solid #99f6e4; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 12px; padding: 10px 16px;
+      font-family: inherit; font-weight: 700; font-size: 0.86rem;
+      cursor: pointer; min-height: 42px; text-decoration: none; transition: 0.16s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #0f766e, #0d9488); color: #fff; box-shadow: 0 6px 16px rgba(15,118,110,0.22); }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid rgba(12,31,28,0.16); }
+    .btn-soft { background: #eef2f1; color: var(--ink); padding: 8px 10px; min-height: 36px; font-size: 0.8rem; border-radius: 10px; }
+    .btn-wa { background: #16a34a; color: #fff; }
+
+    .pulse {
+      background: linear-gradient(135deg, #072924 0%, #0f4c45 100%);
+      color: #fff; border-radius: 20px; padding: 18px 22px;
+      margin-bottom: 18px; box-shadow: 0 12px 28px rgba(7,41,36,0.16);
+    }
+    .pulse-top { font-weight: 700; font-size: 0.98rem; }
+    .pulse-sub { font-size: 0.83rem; color: rgba(255,255,255,0.78); margin-top: 5px; line-height: 1.5; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px; margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 18px;
+      box-shadow: 0 4px 16px rgba(12,31,28,0.035);
+    }
+    .kpi small { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi strong { display: block; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.5rem; margin: 5px 0 2px; }
+    .kpi span { font-size: 0.78rem; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; margin-bottom: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 20px;
+      box-shadow: 0 4px 16px rgba(12,31,28,0.035); margin-bottom: 14px;
+    }
+    .card h3 { font-size: 1rem; margin-bottom: 12px; }
+
+    .item-card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 16px; margin-bottom: 12px;
+      box-shadow: 0 3px 12px rgba(12,31,28,0.03);
+    }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .bar { height: 7px; background: #e6ebe9; border-radius: 999px; overflow: hidden; margin: 10px 0 12px; }
+    .bar > div { height: 100%; border-radius: 999px; }
+    .item-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .item-stats small { color: var(--muted); font-size: 0.72rem; font-weight: 600; }
+    .item-stats strong { display: block; font-size: 0.98rem; margin-top: 2px; }
+    .adj-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+
+    .subtabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 2px; }
+    .subtab {
+      border: 1px solid var(--line); background: #fff; color: var(--muted);
+      padding: 8px 15px; border-radius: 999px; font-weight: 700; font-size: 0.84rem;
+      cursor: pointer; white-space: nowrap;
+    }
+    .subtab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .tbl-wrap { overflow-x: auto; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%; padding: 10px 12px; border: 1px solid #cbd5d3;
+      border-radius: 12px; font-size: 16px; font-family: inherit; background: #fff;
+    }
+    .toast {
+      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+      background: #0c1f1c; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.86rem; font-weight: 600; z-index: 90;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.25); display: none;
+    }
+
+    /* Mobile bottom nav */
+    .bottom-nav {
+      display: none;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: rgba(255,255,255,0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      justify-content: space-around;
+    }
+    .b-tab {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 0.7rem; font-weight: 700; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; padding: 5px 8px; border-radius: 10px; cursor: pointer;
+    }
+    .b-tab span:first-child { font-size: 1.15rem; }
+    .b-tab.active { color: var(--teal); }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 16px 14px 88px; }
+      .bottom-nav { display: flex; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .item-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi strong { font-size: 1.24rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a href="/" class="brand"><span class="brand-mark">✦</span><span>ShelfSense</span></a>
+      <button class="nav-btn active" data-page="home" onclick="go('home')">🏠 Home</button>
+      <button class="nav-btn" data-page="orders" onclick="go('orders')">📋 Order List</button>
+      <button class="nav-btn" data-page="outlook" onclick="go('outlook')">📈 Demand</button>
+      <button class="nav-btn" data-page="reports" onclick="go('reports')">📊 Reports</button>
+      <button class="nav-btn" data-page="data" onclick="go('data')">➕ Add Data</button>
+      <button class="nav-btn" data-page="health" onclick="go('health')">💊 Expiry & Alerts</button>
+      <button class="nav-btn" data-page="account" onclick="go('account')">⚙️ Account</button>
+      <div class="side-foot">
+        <div id="side-shop" style="font-weight:700;color:#fff;">My Shop</div>
+        <div id="side-user" style="margin:2px 0 10px;">Owner</div>
+        <button class="nav-btn" style="padding:8px 10px;font-size:0.82rem;" onclick="logout()">↩ Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="view"></div>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="b-tab active" data-page="home" onclick="go('home')"><span>🏠</span>Home</button>
+    <button class="b-tab" data-page="orders" onclick="go('orders')"><span>📋</span>Orders</button>
+    <button class="b-tab" data-page="outlook" onclick="go('outlook')"><span>📈</span>Demand</button>
+    <button class="b-tab" data-page="reports" onclick="go('reports')"><span>📊</span>Reports</button>
+    <button class="b-tab" data-page="health" onclick="go('health')"><span>💊</span>Alerts</button>
+    <button class="b-tab" data-page="account" onclick="go('account')"><span>⚙️</span>More</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const token = localStorage.getItem('ss_token');
+    if (!token) window.location.href = '/';
+    const user = JSON.parse(localStorage.getItem('ss_user') || '{}');
+    let shop = JSON.parse(localStorage.getItem('ss_shop') || '{}');
+    document.getElementById('side-shop').textContent = shop.name || 'My Shop';
+    document.getElementById('side-user').textContent = user.full_name || user.email || '';
+
+    const fmtINR = (n) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    let charts = [];
+    function destroyCharts() { charts.forEach((c) => c.destroy()); charts = []; }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 2600);
+    }
+
+    function logout() {
+      localStorage.removeItem('ss_token');
+      localStorage.removeItem('ss_user');
+      localStorage.removeItem('ss_shop');
+      window.location.href = '/';
+    }
+
+    async function api(path, opts = {}) {
+      const headers = Object.assign({ Authorization: 'Bearer ' + token }, opts.headers || {});
+      if (opts.json) { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(opts.json); }
+      const res = await fetch(path, { ...opts, headers });
+      if (res.status === 401) { logout(); throw new Error('Signed out'); }
+      if (!res.ok) {
+        let msg = 'Something went wrong.';
+        try { const j = await res.json(); msg = typeof j.detail === 'string' ? j.detail : msg; } catch {}
+        throw new Error(msg);
+      }
+      if ((res.headers.get('content-type') || '').includes('text/csv')) return await res.text();
+      return await res.json();
+    }
+
+    let currentPage = 'home';
+    let orderTab = 'items';
+    let healthTab = 'expiry';
+
+    function go(page) {
+      currentPage = page;
+      document.querySelectorAll('[data-page]').forEach((el) => el.classList.toggle('active', el.dataset.page === page));
+      destroyCharts();
+      window.scrollTo(0, 0);
+      if (page === 'home') renderHome();
+      else if (page === 'orders') renderOrders();
+      else if (page === 'outlook') renderOutlook();
+      else if (page === 'reports') renderReports();
+      else if (page === 'data') renderData();
+      else if (page === 'health') renderHealth();
+      else if (page === 'account') renderAccount();
+    }
+
+    const urgBadge = (u) => u === 'CRITICAL' ? ['Order Now', 'b-now'] : u === 'LOW' ? ['Order Soon', 'b-soon'] : ['In Stock', 'b-ok'];
+
+    async function renderHome() {
+      const v = document.getElementById('view');
+      v.innerHTML = '<div class="topbar"><div><h1>Loading your store...</h1></div></div>';
+      try {
+        const [sum, pulse] = await Promise.all([api('/analytics/summary'), api('/analytics/live-pulse')]);
+        if (!sum.active_skus) {
+          v.innerHTML = `
+            <div class="topbar"><div><h1>Welcome to ${esc(shop.name || 'ShelfSense')}</h1><p>Let’s get your store ready in one minute.</p></div></div>
+            <div class="card"><h3>Start with your sales sheet or explore a sample store</h3><p style="color:var(--muted);margin-bottom:14px;">No technical setup needed.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-primary" onclick="loadSample()">Try Sample Store</button><button class="btn btn-outline" onclick="go('data')">Upload Sales File</button></div></div>`;
+          return;
+        }
+        const [trend, cats, ro] = await Promise.all([
+          api('/analytics/daily-trend?days=45'),
+          api('/analytics/sql-reports/category_performance'),
+          api('/reorder/latest?only_order_today=true').catch(() => ({ items: [] })),
+        ]);
+        const fest = (pulse.upcoming_festivals || [])[0];
+        const festTxt = fest ? ` · 🎉 <b>${esc(fest.name)}</b> in ${fest.days_away} day${fest.days_away === 1 ? '' : 's'}` : '';
+        v.innerHTML = `
+          <div class="topbar">
+            <div><h1>${esc(shop.name || 'My Shop')}</h1><p>Daily store overview & smart restock cues</p></div>
+            <button class="btn btn-primary" onclick="go('orders')">View Order List →</button>
+          </div>
+          <div class="pulse">
+            <div class="pulse-top">⚡ ${esc(pulse.pace_label || '')}</div>
+            <div class="pulse-sub">${esc((pulse.weather || {}).label || 'Clear')}: ${esc((pulse.weather || {}).demand_note || '')}${festTxt}</div>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><small>Total Sales Value</small><strong>${fmtINR(sum.total_revenue)}</strong><span>${sum.days_of_history} days tracked</span></div>
+            <div class="kpi"><small>Units Sold</small><strong>${Math.round(sum.total_units).toLocaleString('en-IN')}</strong><span>${sum.active_skus} active products</span></div>
+            <div class="kpi"><small>Order Now</small><strong style="color:var(--coral);">${sum.critical_skus}</strong><span>${sum.order_skus} items to buy</span></div>
+            <div class="kpi"><small>Est. Buy Cost</small><strong style="color:var(--teal);">${fmtINR(sum.est_reorder_cost)}</strong><span>${sum.total_order_units} units</span></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><h3>Recent Sales Trend</h3><canvas id="c-trend" height="190"></canvas></div>
+            <div class="card"><h3>Sales by Category</h3><canvas id="c-cat" height="190"></canvas></div>
+          </div>
+          <div class="card"><h3>Needs Attention Today</h3>
+            ${(ro.items || []).slice(0, 4).map((i) => {
+              const [lbl, cls] = urgBadge(i.urgency);
+              return `<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);">
+                <div><strong>${esc(i.sku)}</strong><div style="font-size:0.78rem;color:var(--muted);">In shop: ${Math.round(i.on_hand)} · On way: ${Math.round(i.on_order)} · ${i.days_of_cover}d cover</div></div>
+                <span class="badge ${cls}">${lbl} · Buy ${i.order_qty}</span>
+              </div>`;
+            }).join('') || '<p style="color:var(--muted);">All shelves look healthy today!</p>'}
+          </div>`;
+
+        charts.push(new Chart(document.getElementById('c-trend'), {
+          type: 'line',
+          data: { labels: trend.map((d) => d.date.slice(5)), datasets: [{ label: 'Sales (₹)', data: trend.map((d) => d.total_revenue), borderColor: '#0f766e', backgroundColor: 'rgba(15,118,110,0.12)', fill: true, tension: 0.35, borderWidth: 2.5, pointRadius: 0 }] },
+          options: { plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { grid: { color: '#f1f5f4' } } } }
+        }));
+        const palette = ['#0f766e', '#0284c7', '#d97706', '#e11d48', '#7c3aed', '#059669'];
+        const prettyCat = (s) => String(s || '').replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+        charts.push(new Chart(document.getElementById('c-cat'), {
+          type: 'doughnut',
+          data: { labels: (cats.rows || []).map((r) => prettyCat(r.category)), datasets: [{ data: (cats.rows || []).map((r) => r.estimated_revenue), backgroundColor: palette, borderWidth: 0 }] },
+          options: { cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+        }));
+      } catch (e) { v.innerHTML = `<div class="card">${esc(e.message)}</div>`; }
+    }
+
+    async function renderOrders() {
+      const v = document.getElementById('view');
+      v.innerHTML = `
+        <div class="topbar">
+          <div><h1>Order List</h1><p>Adjust shelf counts live, share orders on WhatsApp, or fit your budget.</p></div>
+          <button class="btn btn-primary" onclick="refreshForecast()">↻ Refresh List</button>
+        </div>
+        <div class="subtabs">
+          <button class="subtab ${orderTab === 'items' ? 'active' : ''}" onclick="orderTab='items';renderOrders()">Restock Items</button>
+          <button class="subtab ${orderTab === 'sup' ? 'active' : ''}" onclick="orderTab='sup';renderOrders()">Send to Suppliers</button>
+          <button class="subtab ${orderTab === 'budget' ? 'active' : ''}" onclick="orderTab='budget';renderOrders()">Budget Plan</button>
+        </div>
+        <div id="order-body">Loading...</div>`;
+      const body = document.getElementById('order-body');
+
+      if (orderTab === 'items') {
+        const ro = await api('/reorder/latest?only_order_today=false').catch(() => null);
+        if (!ro || !ro.items.length) { body.innerHTML = '<div class="card">No orders yet. Add sales data and tap Refresh List.</div>'; return; }
+        body.innerHTML = ro.items.map((it) => {
+          const [lbl, cls] = urgBadge(it.urgency);
+          const pct = Math.min(100, Math.round((it.inventory_position / Math.max(1, it.demand_over_lead_time + it.safety_stock)) * 100));
+          const col = it.urgency === 'CRITICAL' ? '#dc2626' : it.urgency === 'LOW' ? '#d97706' : '#16a34a';
+          const left = it.stockout_in_days != null ? `${it.stockout_in_days} day${it.stockout_in_days === 1 ? '' : 's'}` : 'Plenty';
+          return `<div class="item-card" id="card-${esc(it.sku)}">
+            <div class="item-top"><strong>${esc(it.sku)}</strong><span class="badge ${cls}">${lbl}</span></div>
+            <div class="bar"><div style="width:${pct}%;background:${col};"></div></div>
+            <div class="item-stats">
+              <div><small>Buy Today</small><strong style="color:var(--teal);">${it.order_qty} units</strong></div>
+              <div><small>In Shop / Way</small><strong>${Math.round(it.on_hand)} / ${Math.round(it.on_order)}</strong></div>
+              <div><small>Runs Out In</small><strong>${left}</strong></div>
+              <div><small>Est. Cost</small><strong>${it.estimated_order_cost ? fmtINR(it.estimated_order_cost) : '—'}</strong></div>
+            </div>
+            <div class="adj-row">
+              <button class="btn btn-soft" onclick="adjStock('${esc(it.sku)}',-5)">−5</button>
+              <button class="btn btn-soft" onclick="adjStock('${esc(it.sku)}',-1)">−1</button>
+              <button class="btn btn-soft" onclick="adjStock('${esc(it.sku)}',1)">+1</button>
+              <button class="btn btn-soft" onclick="adjStock('${esc(it.sku)}',5)">+5</button>
+            </div>
+          </div>`;
+        }).join('') + `<button class="btn btn-outline" style="width:100%;" onclick="downloadCsv('/reorder/export-csv','order_list.csv')">⬇ Download Order List (CSV)</button>`;
+      } else if (orderTab === 'sup') {
+        const po = await api('/orders/purchase-orders');
+        if (!po.suppliers.length) { body.innerHTML = '<div class="card">No supplier orders needed right now.</div>'; return; }
+        body.innerHTML = `<p style="color:var(--muted);font-size:0.88rem;margin-bottom:12px;">Total: <b>${po.total_units} units</b> · <b>${fmtINR(po.total_cost)}</b></p>` +
+          po.suppliers.map((s) => `<div class="item-card">
+            <div class="item-top"><strong>🚚 ${esc(s.supplier_name)}</strong><span class="badge b-teal">${s.total_units} units · ${fmtINR(s.total_cost)}</span></div>
+            <pre style="white-space:pre-wrap;font-family:inherit;font-size:0.82rem;color:var(--muted);background:#f7f8f7;padding:12px;border-radius:12px;margin:10px 0;">${esc(s.whatsapp_message)}</pre>
+            <a class="btn btn-wa" style="width:100%;" target="_blank" rel="noopener" href="${esc(s.whatsapp_url)}">Open in WhatsApp to Send</a>
+          </div>`).join('');
+      } else {
+        const bVal = Number(localStorage.getItem('ss_budget') || 20000);
+        const bp = await api('/orders/budget-plan?budget_inr=' + bVal);
+        body.innerHTML = `
+          <div class="card"><div class="field"><label>Weekly Purchase Budget (₹)</label><input type="number" id="b-in" value="${bVal}" step="1000" min="0" /></div>
+          <button class="btn btn-primary" onclick="localStorage.setItem('ss_budget',document.getElementById('b-in').value);renderOrders()">Apply Budget</button></div>
+          <div class="kpi-grid">
+            <div class="kpi"><small>Budget</small><strong>${fmtINR(bp.budget_inr)}</strong></div>
+            <div class="kpi"><small>Buy Now</small><strong style="color:var(--teal);">${fmtINR(bp.spent_inr)}</strong><span>${bp.buy_now.length} items</span></div>
+            <div class="kpi"><small>Left Over</small><strong>${fmtINR(bp.remaining_inr)}</strong></div>
+            <div class="kpi"><small>Can Wait</small><strong>${bp.defer.length}</strong><span>next cycle</span></div>
+          </div>
+          <div class="card"><h3>Priority — Buy Within Budget</h3><div class="tbl-wrap"><table><tr><th>Product</th><th>Buy Qty</th><th>Days Left</th><th>Est. Cost</th></tr>
+          ${bp.buy_now.map((r) => `<tr><td><b>${esc(r.product_name)}</b></td><td>${r.order_qty}</td><td>${r.days_of_cover}d</td><td>${fmtINR(r.estimated_cost)}</td></tr>`).join('')}</table></div></div>`;
+      }
+    }
+
+    async function adjStock(sku, delta) {
+      await api('/inventory/' + encodeURIComponent(sku) + '/adjust', { method: 'PATCH', json: { delta } });
+      toast(`${sku} updated (${delta > 0 ? '+' : ''}${delta})`);
+      renderOrders();
+    }
+    async function refreshForecast() {
+      toast('Updating your order list...');
+      await api('/forecasts/run', { method: 'POST', json: { horizon_days: 28, engine: 'auto' } });
+      toast('Order list refreshed!');
+      go(currentPage);
+    }
+    async function loadSample() {
+      toast('Loading sample store...');
+      await api('/data/load-demo', { method: 'POST' });
+      await api('/forecasts/run', { method: 'POST', json: { horizon_days: 28, engine: 'auto' } });
+      toast('Sample store ready!');
+      go('home');
+    }
+    async function downloadCsv(url, name) {
+      const txt = await api(url);
+      const blob = new Blob([txt], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    }
+
+    async function renderOutlook() {
+      const v = document.getElementById('view');
+      const runs = await api('/forecasts/runs');
+      const prods = await api('/data/products');
+      if (!runs.length || !prods.length) { v.innerHTML = '<div class="card">Refresh your order list first to see demand outlook.</div>'; return; }
+      v.innerHTML = `<div class="topbar"><div><h1>Demand Outlook</h1><p>Past sales vs expected customer demand.</p></div></div>
+        <div class="card"><div class="field"><label>Choose Product</label><select id="out-sel">${prods.map((p) => `<option value="${esc(p.sku)}">${esc(p.name || p.sku)}</option>`).join('')}</select></div>
+        <canvas id="c-out" height="220"></canvas></div>`;
+      const draw = async () => {
+        destroyCharts();
+        const sku = document.getElementById('out-sel').value;
+        const [hist, fc] = await Promise.all([
+          api('/data/sales-history?sku=' + encodeURIComponent(sku) + '&days=45'),
+          api('/forecasts/runs/' + runs[0].id + '/series?sku=' + encodeURIComponent(sku)),
+        ]);
+        const labels = [...hist.map((h) => h.date.slice(5)), ...fc.map((f) => f.target_date.slice(5))];
+        charts.push(new Chart(document.getElementById('c-out'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Past Sales', data: [...hist.map((h) => h.sales), ...fc.map(() => null)], borderColor: '#0284c7', tension: 0.3, borderWidth: 2.2, pointRadius: 2 },
+              { label: 'Expected Sales', data: [...hist.map(() => null), ...fc.map((f) => f.p50)], borderColor: '#0f766e', tension: 0.3, borderWidth: 2.6, pointRadius: 2 },
+              { label: 'High Estimate', data: [...hist.map(() => null), ...fc.map((f) => f.p90)], borderColor: 'rgba(15,118,110,0.22)', borderDash: [4,4], fill: '+1', backgroundColor: 'rgba(15,118,110,0.12)', pointRadius: 0 },
+              { label: 'Low Estimate', data: [...hist.map(() => null), ...fc.map((f) => f.p10)], borderColor: 'rgba(15,118,110,0.22)', borderDash: [4,4], pointRadius: 0 },
+            ]
+          },
+          options: { plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } }, scales: { x: { grid: { display: false } } } }
+        }));
+      };
+      document.getElementById('out-sel').addEventListener('change', draw);
+      draw();
+    }
+
+    async function renderReports() {
+      const v = document.getElementById('view');
+      const map = {
+        monthly_sales_trend: 'Monthly Sales Summary',
+        category_performance: 'Sales by Category',
+        top_and_slow_skus: 'Best & Slow Sellers',
+        weekday_vs_weekend: 'Weekday vs Weekend',
+        event_festival_lift: 'Festival & Offer Days',
+        reorder_budget_summary: 'Restock Budget Summary',
+        stockout_risk_items: 'Low Stock Watchlist',
+      };
+      v.innerHTML = `<div class="topbar"><div><h1>Store Reports</h1><p>Clean business summaries ready to download.</p></div></div>
+        <div class="card"><div class="field"><label>Select Report</label><select id="rep-sel">${Object.entries(map).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
+        <div id="rep-body"></div></div>`;
+      const load = async () => {
+        const key = document.getElementById('rep-sel').value;
+        const r = await api('/analytics/sql-reports/' + key);
+        const body = document.getElementById('rep-body');
+        if (!r.rows.length) { body.innerHTML = '<p style="color:var(--muted);">No data yet.</p>'; return; }
+        body.innerHTML = `<div class="tbl-wrap"><table><tr>${r.columns.map((c) => `<th>${esc(c.replace(/_/g,' '))}</th>`).join('')}</tr>
+          ${r.rows.map((row) => `<tr>${r.columns.map((c) => `<td>${esc(row[c])}</td>`).join('')}</tr>`).join('')}</table></div>
+          <button class="btn btn-outline" style="width:100%;margin-top:12px;" onclick="downloadCsv('/analytics/sql-reports/${key}/export-csv','${key}.csv')">⬇ Download Report (CSV)</button>`;
+      };
+      document.getElementById('rep-sel').addEventListener('change', load);
+      load();
+    }
+
+    function renderData() {
+      document.getElementById('view').innerHTML = `
+        <div class="topbar"><div><h1>Add Store Data</h1><p>Upload your regular Excel/CSV sales and stock sheets.</p></div></div>
+        <div class="card"><h3>1. Upload Past Sales (.csv)</h3>
+          <div class="field"><input type="file" id="f-sales" accept=".csv" /></div>
+          <button class="btn btn-primary" onclick="uploadCsv('/data/upload-sales','f-sales')">Save Sales Sheet</button></div>
+        <div class="card"><h3>2. Upload Current Stock (.csv)</h3>
+          <div class="field"><input type="file" id="f-inv" accept=".csv" /></div>
+          <button class="btn btn-outline" onclick="uploadCsv('/data/upload-inventory','f-inv')">Save Stock Sheet</button></div>
+        <div class="card"><h3>Explore Instantly</h3><p style="color:var(--muted);margin-bottom:12px;font-size:0.9rem;">Load an 8-product sample store with suppliers and expiry batches.</p>
+          <button class="btn btn-primary" onclick="loadSample()">Load Sample Store</button></div>`;
+    }
+    async function uploadCsv(ep, id) {
+      const f = document.getElementById(id).files[0];
+      if (!f) { toast('Please pick a CSV file first.'); return; }
+      const fd = new FormData(); fd.append('file', f);
+      try { await api(ep, { method: 'POST', body: fd }); toast('Uploaded successfully!'); } catch (e) { toast(e.message); }
+    }
+
+    async function renderHealth() {
+      const v = document.getElementById('view');
+      v.innerHTML = `
+        <div class="topbar"><div><h1>Expiry & Alerts</h1><p>Catch expiring batches early and share morning summaries.</p></div></div>
+        <div class="subtabs">
+          <button class="subtab ${healthTab === 'expiry' ? 'active' : ''}" onclick="healthTab='expiry';renderHealth()">Expiry Dates</button>
+          <button class="subtab ${healthTab === 'alerts' ? 'active' : ''}" onclick="healthTab='alerts';renderHealth()">Alerts & WhatsApp</button>
+        </div>
+        <div id="h-body">Loading...</div>`;
+      const body = document.getElementById('h-body');
+      if (healthTab === 'expiry') {
+        const batches = await api('/batches');
+        body.innerHTML = (batches.map((b) => {
+          const cls = b.status === 'expired' ? 'b-now' : b.status === 'expiring_soon' ? 'b-soon' : 'b-ok';
+          return `<div class="item-card"><div class="item-top"><strong>${esc(b.sku)} · ${esc(b.batch_code)}</strong><span class="badge ${cls}">${b.days_to_expiry}d left</span></div>
+            <div style="font-size:0.84rem;color:var(--muted);margin-top:6px;">Qty: <b>${b.quantity}</b> · Expires: <b>${b.expiry_date}</b> ${b.notes ? '· ' + esc(b.notes) : ''}</div></div>`;
+        }).join('') || '<div class="card">No batches tracked yet.</div>') +
+        `<div class="card"><h3>Track New Batch</h3>
+          <div class="field"><label>Product</label><input id="bt-sku" placeholder="e.g. PARA-500" /></div>
+          <div class="field"><label>Batch Code</label><input id="bt-code" value="BATCH-1" /></div>
+          <div class="field"><label>Quantity</label><input id="bt-qty" type="number" value="20" min="1" /></div>
+          <div class="field"><label>Expiry Date</label><input id="bt-exp" type="date" /></div>
+          <button class="btn btn-primary" onclick="addBatch()">Add Batch</button></div>`;
+      } else {
+        const alerts = await api('/alerts');
+        body.innerHTML = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <button class="btn btn-primary" onclick="genDigest()">Prepare Morning WhatsApp Summary</button>
+          <button class="btn btn-outline" onclick="api('/alerts/mark-all-read',{method:'POST'}).then(renderHealth)">Mark All Read</button></div>
+          <div id="dg-box"></div>` +
+          (alerts.map((a) => `<div class="item-card"><div class="item-top"><strong>${esc(a.title)}</strong><span class="badge ${a.is_read ? 'b-ok' : 'b-now'}">${a.is_read ? 'Read' : 'New'}</span></div>
+            <div style="font-size:0.84rem;color:var(--muted);margin-top:6px;white-space:pre-line;">${esc(a.message)}</div></div>`).join('') || '<div class="card">No alerts right now.</div>');
+      }
+    }
+    async function addBatch() {
+      await api('/batches', { method: 'POST', json: { sku: document.getElementById('bt-sku').value, batch_code: document.getElementById('bt-code').value, quantity: +document.getElementById('bt-qty').value, expiry_date: document.getElementById('bt-exp').value } });
+      toast('Batch saved!'); renderHealth();
+    }
+    async function genDigest() {
+      const dg = await api('/alerts/generate-digest', { method: 'POST' });
+      document.getElementById('dg-box').innerHTML = `<div class="card"><pre style="white-space:pre-wrap;font-family:inherit;font-size:0.85rem;margin-bottom:12px;">${esc(dg.message)}</pre>
+        <a class="btn btn-wa" style="width:100%;" target="_blank" rel="noopener" href="${esc(dg.whatsapp_share_url)}">Open in WhatsApp to Share</a></div>`;
+    }
+
+    async function renderAccount() {
+      const ov = await api('/shop/overview');
+      const v = document.getElementById('view');
+      v.innerHTML = `<div class="topbar"><div><h1>Account & Billing</h1><p>Manage store preferences, billing sync, and plans.</p></div></div>
+        <div class="card"><h3>Shop Preferences</h3>
+          <div class="field"><label>Shop Name</label><input id="ac-name" value="${esc(ov.shop.name)}" /></div>
+          <div class="field"><label>Supplier Delivery Time (days)</label><input id="ac-lt" type="number" value="${ov.shop.default_lead_time_days}" min="1" max="60" /></div>
+          <div class="field"><label>Local Weather</label><select id="ac-w"><option value="normal">Clear / Normal</option><option value="rainy">Rainy / Monsoon</option><option value="hot">Hot / Heatwave</option></select></div>
+          <button class="btn btn-primary" onclick="saveSettings()">Save Preferences</button></div>
+        <div class="card"><h3>Current Plan: ${esc(ov.plan.name)}</h3><p style="color:var(--muted);font-size:0.88rem;margin-bottom:12px;">Products: ${ov.plan.skus_used}/${ov.plan.skus_limit} · Uploads: ${ov.plan.uploads_used}/${ov.plan.uploads_limit} · Preview billing mode</p>
+          <a class="btn btn-outline" href="/#pricing">View Plans</a></div>
+        <div class="card"><h3>Connect Billing Counter</h3><p style="color:var(--muted);font-size:0.86rem;margin-bottom:12px;">Generate a private sync key to update sales automatically from your billing software.</p>
+          <button class="btn btn-outline" onclick="genSyncKey()">Generate Sync Key</button><div id="sk-out" style="margin-top:10px;font-family:monospace;word-break:break-all;font-size:0.82rem;"></div></div>
+        <button class="btn btn-outline" style="width:100%;" onclick="logout()">Sign Out</button>`;
+    }
+    async function saveSettings() {
+      shop = await api('/shop/settings', { method: 'PATCH', json: { name: document.getElementById('ac-name').value, default_lead_time_days: +document.getElementById('ac-lt').value, weather_condition: document.getElementById('ac-w').value } });
+      localStorage.setItem('ss_shop', JSON.stringify(shop));
+      document.getElementById('side-shop').textContent = shop.name;
+      toast('Settings saved!');
+    }
+    async function genSyncKey() {
+      const r = await api('/integrations/pos-key/rotate', { method: 'POST' });
+      document.getElementById('sk-out').textContent = r.sync_key;
+      toast('Copy this key now!');
+    }
+
+    go('home');
+  </script>
+</body>
+</html>

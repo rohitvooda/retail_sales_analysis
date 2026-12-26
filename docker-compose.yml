@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-shelfsense}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shelfsense_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-shelfsense}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shelfsense} -d ${POSTGRES_DB:-shelfsense}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6380}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-shelfsense}:${POSTGRES_PASSWORD:-shelfsense_dev_only}@postgres:5432/${POSTGRES_DB:-shelfsense}
+      REDIS_URL: redis://redis:6379/0
+      OBJECT_STORAGE_DIR: /app/artifacts/uploads
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev_only_replace_in_prod}
+      PAYMENT_MODE: test
+      ALLOW_LIVE_PAYMENTS: "false"
+      ENABLE_SCHEDULER: ${ENABLE_SCHEDULER:-true}
+      CORS_ORIGINS: http://localhost:8501,http://127.0.0.1:8501
+    ports:
+      - "8000:8000"
+    volumes:
+      - uploadsdata:/app/artifacts/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    command: ["uvicorn", "src.backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  frontend:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      API_BASE_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    command:
+      [
+        "streamlit",
+        "run",
+        "src/frontend/app.py",
+        "--server.port=8501",
+        "--server.address=0.0.0.0",
+        "--server.headless=true"
+      ]
+
+volumes:
+  pgdata:
+  redisdata:
+  uploadsdata:

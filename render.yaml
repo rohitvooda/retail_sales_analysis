@@ -1,0 +1,47 @@
+# Render Blueprint for one-click cloud deployment (Free/Starter tiers).
+# Connect your GitHub repo on https://dashboard.render.com -> New -> Blueprint.
+# After deploy, set API_BASE_URL on shelfsense-dashboard to the public HTTPS URL
+# of shelfsense-api (e.g. https://shelfsense-api.onrender.com) and update CORS_ORIGINS.
+
+databases:
+  - name: shelfsense-db
+    databaseName: shelfsense
+    user: shelfsense
+    plan: free
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: shelfsense-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    dockerCommand: uvicorn src.backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: LOG_FORMAT
+        value: json
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shelfsense-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: PAYMENT_MODE
+        value: test
+      - key: ALLOW_LIVE_PAYMENTS
+        value: "false"
+      - key: ENABLE_SCHEDULER
+        value: "true"
+      - key: CORS_ORIGINS
+        value: "*"
+
+  - type: web
+    name: shelfsense-dashboard
+    runtime: docker
+    plan: free
+    dockerCommand: streamlit run src/frontend/app.py --server.port=$PORT --server.address=0.0.0.0 --server.headless=true
+    envVars:
+      - key: API_BASE_URL
+        value: https://shelfsense-api.onrender.com

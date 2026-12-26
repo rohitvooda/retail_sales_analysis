@@ -1,331 +1,271 @@
-# Retail Sales Data Analysis using PostgreSQL
+<div align="center">
 
-![SQL](https://img.shields.io/badge/SQL-PostgreSQL-blue)
-![Database](https://img.shields.io/badge/Database-Retail%20Sales-orange)
-![Level](https://img.shields.io/badge/Level-Beginner--Intermediate-green)
+# 🛍️ ShelfSense — Retail Demand Forecasting & Smart Restock Platform
 
-## Project Overview
+**Never run out. Never overbuy.**  
+A full-stack, multi-tenant retail ML SaaS platform that turns past sales, stock counts, supplier lead times, festivals, and expiry dates into a clear daily **Order List** — ready on any phone or desktop.
 
-**Project Title:** Retail Sales Data Analysis  
-**Project Level:** Beginner–Intermediate  
-**Database:** PostgreSQL  
-**Database Name:** `p1_retail_db`
+![Python](https://img.shields.io/badge/Python-3.12%2B-0f766e?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-059669?style=flat-square&logo=fastapi&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-1e40af?style=flat-square&logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-7-dc2626?style=flat-square&logo=redis&logoColor=white)
+![LightGBM](https://img.shields.io/badge/ML-LightGBM_Quantiles-0d9488?style=flat-square)
+![Three.js](https://img.shields.io/badge/Frontend-Three.js_%2B_GSAP_%2B_Lenis-062521?style=flat-square)
+![Tests](https://img.shields.io/badge/pytest-22%20passed-15803d?style=flat-square)
 
-This project focuses on analyzing retail sales data using PostgreSQL. The objective is to explore transactional data, clean missing records, identify customer purchasing patterns, and extract meaningful business insights using SQL queries.
+![ShelfSense 3D Landing Page](docs/images/hero-3d-landing.png)
 
-The project demonstrates practical SQL skills commonly used in data analytics and business intelligence.
-
-## Project Objectives
-
-1. **Database Setup:** Create and populate a retail sales database using the provided dataset.
-2. **Data Cleaning:** Identify and handle missing or NULL values.
-3. **Exploratory Data Analysis:** Explore customer demographics, product categories, and sales transactions.
-4. **Business Analysis:** Answer business questions using SQL queries and aggregate functions.
-5. **Business Insights:** Identify sales trends, customer behaviour, and category performance.
-
-## Technologies Used
-
-- PostgreSQL
-- pgAdmin 4
-- SQL
-- Git and GitHub
-
-## Database Structure
-
-Database: `p1_retail_db`
-
-Table: `retail_sales`
-
-| Column | Data Type | Description |
-|---|---|---|
-| transactions_id | INT | Unique transaction ID |
-| sale_date | DATE | Date of sale |
-| sale_time | TIME | Time of sale |
-| customer_id | INT | Customer ID |
-| gender | VARCHAR(10) | Customer gender |
-| age | INT | Customer age |
-| category | VARCHAR(35) | Product category |
-| quantity | INT | Quantity purchased |
-| price_per_unit | FLOAT | Price per unit |
-| cogs | FLOAT | Cost of goods sold |
-| total_sale | FLOAT | Total transaction amount |
-
-## 1. Database Setup
-
-```sql
-CREATE DATABASE p1_retail_db;
-
-CREATE TABLE retail_sales
-(
-    transactions_id INT PRIMARY KEY,
-    sale_date DATE,
-    sale_time TIME,
-    customer_id INT,
-    gender VARCHAR(10),
-    age INT,
-    category VARCHAR(35),
-    quantity INT,
-    price_per_unit FLOAT,
-    cogs FLOAT,
-    total_sale FLOAT
-);
-```
-
-## 2. Data Exploration and Cleaning
-
-### Basic Data Exploration
-
-**Total number of transactions**
-
-```sql
-SELECT COUNT(*)
-FROM retail_sales;
-```
-
-**Unique customers**
-
-```sql
-SELECT COUNT(DISTINCT customer_id)
-FROM retail_sales;
-```
-
-**Available product categories**
-
-```sql
-SELECT DISTINCT category
-FROM retail_sales;
-```
-
-### Handling Missing Values
-
-Identify records containing NULL values:
-
-```sql
-SELECT *
-FROM retail_sales
-WHERE
-    sale_date IS NULL
-    OR sale_time IS NULL
-    OR customer_id IS NULL
-    OR gender IS NULL
-    OR age IS NULL
-    OR category IS NULL
-    OR quantity IS NULL
-    OR price_per_unit IS NULL
-    OR cogs IS NULL
-    OR total_sale IS NULL;
-```
-
-Remove incomplete records when appropriate:
-
-```sql
-DELETE FROM retail_sales
-WHERE
-    sale_date IS NULL
-    OR sale_time IS NULL
-    OR customer_id IS NULL
-    OR gender IS NULL
-    OR age IS NULL
-    OR category IS NULL
-    OR quantity IS NULL
-    OR price_per_unit IS NULL
-    OR cogs IS NULL
-    OR total_sale IS NULL;
-```
-
-## 3. Business Questions and SQL Analysis
-
-### Q1. Retrieve all sales made on November 5, 2022.
-
-```sql
-SELECT *
-FROM retail_sales
-WHERE sale_date = '2022-11-05'
-ORDER BY sale_time ASC;
-```
-
-### Q2. Retrieve Clothing transactions where quantity sold is greater than 4 during November 2022.
-
-```sql
-SELECT *
-FROM retail_sales
-WHERE category = 'Clothing'
-AND quantity > 4
-AND sale_date BETWEEN '2022-11-01' AND '2022-11-30';
-```
-
-### Q3. Calculate total sales for each product category.
-
-```sql
-SELECT
-    category,
-    SUM(total_sale) AS total_sales,
-    COUNT(*) AS total_orders
-FROM retail_sales
-GROUP BY category
-ORDER BY total_sales DESC;
-```
-
-### Q4. Find the average age of customers purchasing Beauty products.
-
-```sql
-SELECT
-    ROUND(AVG(age), 2) AS average_age
-FROM retail_sales
-WHERE category = 'Beauty';
-```
-
-### Q5. Find transactions where total sales exceed 1000.
-
-```sql
-SELECT *
-FROM retail_sales
-WHERE total_sale > 1000
-ORDER BY total_sale DESC;
-```
-
-### Q6. Calculate the number of transactions by gender in each category.
-
-```sql
-SELECT
-    category,
-    gender,
-    COUNT(transactions_id) AS total_transactions
-FROM retail_sales
-GROUP BY category, gender
-ORDER BY category;
-```
-
-### Q7. Calculate average monthly sales and identify the best-selling month in each year.
-
-```sql
-WITH monthly_sales AS
-(
-    SELECT
-        EXTRACT(YEAR FROM sale_date) AS sales_year,
-        EXTRACT(MONTH FROM sale_date) AS sales_month,
-        AVG(total_sale) AS average_sale
-    FROM retail_sales
-    GROUP BY
-        EXTRACT(YEAR FROM sale_date),
-        EXTRACT(MONTH FROM sale_date)
-),
-ranked_sales AS
-(
-    SELECT *,
-        RANK() OVER (
-            PARTITION BY sales_year
-            ORDER BY average_sale DESC
-        ) AS sales_rank
-    FROM monthly_sales
-)
-SELECT *
-FROM ranked_sales
-WHERE sales_rank = 1
-ORDER BY sales_year;
-```
-
-### Q8. Find the top 5 customers based on total sales.
-
-```sql
-SELECT
-    customer_id,
-    SUM(total_sale) AS total_sales
-FROM retail_sales
-GROUP BY customer_id
-ORDER BY total_sales DESC
-LIMIT 5;
-```
-
-### Q9. Calculate the number of unique customers in each category.
-
-```sql
-SELECT
-    category,
-    COUNT(DISTINCT customer_id) AS unique_customers
-FROM retail_sales
-GROUP BY category
-ORDER BY unique_customers DESC;
-```
-
-### Q10. Calculate the number of orders in each shift.
-
-**Shift Classification:**
-- Morning: Before 12 PM.
-- Afternoon: 12 PM to 5 PM.
-- Evening: After 5 PM.
-
-```sql
-WITH hourly_sales AS
-(
-    SELECT *,
-        CASE
-            WHEN EXTRACT(HOUR FROM sale_time) < 12
-                THEN 'Morning'
-            WHEN EXTRACT(HOUR FROM sale_time) BETWEEN 12 AND 17
-                THEN 'Afternoon'
-            ELSE 'Evening'
-        END AS shift
-    FROM retail_sales
-)
-SELECT
-    shift,
-    COUNT(transactions_id) AS total_orders
-FROM hourly_sales
-GROUP BY shift
-ORDER BY
-    CASE
-        WHEN shift = 'Morning' THEN 1
-        WHEN shift = 'Afternoon' THEN 2
-        ELSE 3
-    END;
-```
-
-## 4. Key Business Insights
-
-The following business areas are explored through the SQL analysis:
-
-- **Customer Demographics:** Understand customer age and gender distribution.
-- **Category Performance:** Compare sales performance across product categories.
-- **High-Value Transactions:** Identify transactions exceeding 1000.
-- **Monthly Sales Trends:** Identify the strongest months based on average transaction value.
-- **Customer Insights:** Identify top-spending customers and unique customers by category.
-- **Sales Timing:** Understand transaction distribution across different shifts.
-
-## 5. SQL Concepts Demonstrated
-
-- SELECT, WHERE and ORDER BY
-- AND, BETWEEN and comparison operators
-- Aggregate functions: SUM(), AVG(), COUNT()
-- GROUP BY and HAVING
-- DISTINCT and COUNT(DISTINCT)
-- Common Table Expressions (CTEs)
-- Window Functions
-- RANK() and PARTITION BY
-- CASE WHEN statements
-- Date and time functions
-- Data cleaning and NULL handling
-
-## 6. Future Enhancements
-
-- Build an interactive Power BI dashboard.
-- Create additional customer segmentation analysis.
-- Perform monthly and yearly sales comparisons.
-- Develop more advanced business intelligence reports.
-
-## 7. Project Conclusion
-
-This project demonstrates how PostgreSQL can be used to transform raw retail transaction data into meaningful business insights.
-
-Through data cleaning, exploratory analysis, aggregate functions, CTEs, and window functions, the project provides practical experience in solving real-world business problems using SQL.
-
-## Author
-
-**Rohit Vooda**
-
-- GitHub: [@rohitvooda](https://github.com/rohitvooda)
-- LinkedIn: [Connect with me](https://www.linkedin.com/in/vooda-rohit-928186321/)
+</div>
 
 ---
 
-*This project is part of my Data Analytics and SQL learning journey.*
+## 💡 The Concept (Why Shops Pay for This)
+
+Every supermarket, pharmacy, kirana, and distributor loses money on **both sides of the shelf**:
+- **Order too little →** Empty shelves, lost sales, and unhappy customers walking across the street.
+- **Order too much →** Cash trapped in slow-moving stock and expired batches.
+
+**ShelfSense solves this in 5 steps:**
+
+1. **Input** — Past daily sales, prices, holidays/festivals, current stock, and supplier delivery days.
+2. **Learn** — A leak-free **LightGBM quantile model** learns weekday rushes, trends, promo/price effects, and event spikes.
+3. **Forecast** — Predicts each product’s next **28 days** as a range: **Low (`p10`) · Expected (`p50`) · High (`p90`)**.
+4. **Decide** — Converts uncertainty directly into an order quantity:
+   ```text
+   Order Qty = max(0, Demand over Lead Time + Safety Stock − (On Hand + On Order))
+   ```
+   *Example:* Expected demand over lead time is **100**, safety stock is **20**, you have **50** in the shop and **30** on the way → **Order 40 units.**
+5. **Act** — Open on any phone, tweak shelf counts live (`−5 / −1 / +1 / +5`), fit orders to your weekly cash budget, and send grouped purchase orders straight to suppliers on **WhatsApp**.
+
+---
+
+## 📸 Product Screenshots
+
+### Commercial Store App — Budget Planner & Smart Order List (`/app`)
+Clean, jargon-free mobile & desktop workspace built for real shop owners (deep forest-emerald navigation, warm ivory textured canvas, bottom tab bar on phones, live `−/+` stock controls, and WhatsApp supplier orders).
+
+![ShelfSense Commercial App Budget Plan](docs/images/app-budget-plan.png)
+
+### Store Reports & Best Sellers
+Business-friendly summaries (*Monthly Sales*, *Sales by Category*, *Best & Slow Sellers*, *Weekday vs Weekend*, *Festival Days*, *Restock Budget*, *Low Stock Watchlist*) with one-click CSV/Excel export.
+
+![ShelfSense Store Reports](docs/images/store-reports.png)
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <b>28-Day Quantile Demand Forecast (<code>p10 / p50 / p90</code>)</b><br/><br/>
+      <img src="docs/images/forecast-quantiles.png" alt="Quantile Forecast Chart" />
+    </td>
+    <td width="50%" align="center">
+      <b>Live Parameterized PostgreSQL Analytics</b><br/><br/>
+      <img src="docs/images/sql-insights.png" alt="PostgreSQL SQL Insights" />
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🏗️ System Architecture (Multi-Server Real-World Stack)
+
+```mermaid
+flowchart LR
+    Phone["Android / iPhone / Desktop Browser"] --> Web["Commercial Landing (/) + Store App (/app)<br/>Three.js · GSAP · Lenis · Chart.js"]
+    Web --> API["FastAPI Backend + WebSockets (:8000)"]
+    POS["Billing / POS Webhook"] --> API
+    API --> PG["PostgreSQL 16 (:5434)<br/>14 tables + RLS policies"]
+    API --> Redis["Redis 7 (:6380)<br/>Cache · Rate Limit · Pub/Sub"]
+    API --> Store["Object Storage<br/>Shop-partitioned CSV Archive (S3-ready)"]
+    API --> ML["Direct Multi-Horizon Quantile ML<br/>LightGBM + Baselines + PSI Drift"]
+    API --> Sched["APScheduler<br/>Automated Daily Refreshes"]
+```
+
+| Layer | Technology | Role |
+|---|---|---|
+| **Marketing Site (`/`)** | HTML/CSS/JS, **Three.js**, **GSAP + ScrollTrigger**, **Lenis** | Interactive 3D hero sculpture, smooth inertia scroll, live ROI savings calculator, pricing, real signup/login |
+| **Store App (`/app`)** | Custom responsive SPA + **Chart.js** + PWA `manifest.json` | Mobile-first bottom nav, live `−/+` stock adjustment, WhatsApp supplier POs, expiry tracker, budget planner |
+| **Alternate Analytics UI** | **Streamlit** + **Plotly** (`src/frontend/app.py`) | Rapid analytics & SQL query inspection UI |
+| **API & Real-Time Layer** | **FastAPI**, **WebSockets**, **APScheduler**, **PyJWT + bcrypt** | REST API, live event broadcast, scheduled daily forecasts, tenant-scoped auth |
+| **Primary Database** | **PostgreSQL 16** + SQLAlchemy 2.0 + safe migrations + RLS SQL | Stores shops, users, products, sales, inventory, batches, alerts, forecasts, orders, plans |
+| **Cache & Event Bus** | **Redis 7** | Analytics response caching, sign-in rate limiting, multi-worker pub/sub |
+| **File Archive** | Shop-partitioned Object Storage (`src/backend/storage.py`) | Durable immutable CSV upload storage (S3 / R2 / MinIO-ready) |
+| **ML & Optimization** | **LightGBM 4.7** (with sklearn HGB fallback), `pandas`, `numpy` | Leak-free direct 28-day `p10/p50/p90` quantiles, reorder engine, stock simulator, PSI drift check |
+
+---
+
+## 🤖 Machine Learning Pipeline & Verified Benchmark
+
+- **Direct Multi-Horizon Quantiles:** Predicts `p10`, `p50`, and `p90` across horizons `h = 1..28` days with non-crossing enforcement (`0 <= p10 <= p50 <= p90`).
+- **Strict Zero-Leakage Guarantee:** Every sales/price feature (`lag_0/6/13/27`, rolling `7/14/28d` mean/std/max/zero-rate, `same_dow_mean_4w`, `price_ratio_28d`) comes strictly from `date <= origin_date`. Verified by an automated **future-perturbation unit test** (`tests/test_forecasting.py`).
+- **Rolling-Origin Cross-Validation:** 3 non-overlapping 28-day holdout folds compared against 4 baselines (`naive_last`, `seasonal_naive_7`, `moving_avg_7`, `moving_avg_28`).
+- **Data Drift Monitoring:** Population Stability Index (**PSI**) + mean & zero-rate shift alerts between historical reference and recent sales windows.
+
+### Measured Results (3-Fold Rolling-Origin CV)
+
+> **Honest Dataset Note:** Kaggle M5 CSV files were not present locally during this run, so the benchmark below ran on a deterministic **synthetic retail dataset** (12 SKUs × 240 days = 2,880 rows — **NOT Kaggle M5**). Full details live in [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md). Place M5 CSVs in `./data` and run `python prepare.py && python benchmark.py` to regenerate on real M5 store `CA_1`.
+
+| Model | RMSSE ↓ | WAPE (%) ↓ | MAE ↓ | RMSE ↓ | Pinball `p50` ↓ | 80% Coverage |
+|---|---:|---:|---:|---:|---:|---:|
+| `naive_last` | 1.1622 | 33.54 | 7.19 | 9.64 | 3.59 | 68.35% |
+| `seasonal_naive_7` | 1.2781 | 36.84 | 7.85 | 10.46 | 3.92 | 65.87% |
+| `moving_avg_7` | 1.0931 | 33.18 | 7.06 | 9.19 | 3.53 | 75.50% |
+| `moving_avg_28` | 0.9318 | 26.44 | 5.66 | 7.78 | 2.83 | 79.86% |
+| **`global_lightgbm_quantile`** | **`0.7900`** | **`22.22`** | **`4.76`** | **`6.31`** | **`2.38`** | **67.76%** |
+
+**Simulated Reorder Policy Impact (Final Fold — explicitly simulated stock):**
+- **ML Quantile Policy** (`p50` + `p90 − p50` safety buffer): **`93.39%` fill rate**, **`497` stockout units**, **`20.47` avg daily on-hand**
+- **Baseline** (`seasonal_naive_7`, no buffer): **`91.12%` fill rate**, **`667` stockout units**, **`34.35` avg daily on-hand**
+- **Improvement:** **`−170` stockout units (−25.5%)** and **`+2.27%` fill rate** with lower average stock.
+
+---
+
+## ⚡ 8 Real-Time Features Built In
+
+1. **Live Store Pace Banner** — Compares today/latest day sales against the same weekday’s 4-week average.
+2. **India Festival Calendar & Weather Tips** — Forward-looking demand nudges for Diwali, Pongal, Eid, Holi, Onam, New Year, plus *Clear / Rainy / Hot* weather modes.
+3. **Live Mobile Stock Adjuster (`−5 / −1 / +1 / +5`)** — Updates PostgreSQL, invalidates Redis cache, recalculates `order_qty`, and broadcasts via WebSocket (`/ws/shop`).
+4. **Supplier-Grouped WhatsApp Orders** — Builds ready-to-send `wa.me` purchase order messages grouped by supplier (owner taps Send — no unauthorized auto-messaging).
+5. **Weekly Purchase Budget Planner** — Prioritizes urgent items inside your weekly cash limit (`Buy Now` vs `Can Wait`).
+6. **Batch Expiry Tracker** — Color-coded expiry countdowns for pharmacies, dairy, and bakery with automatic 30-day alerts.
+7. **Alerts Feed & Morning Digest** — Low-stock & expiry alerts + one-tap WhatsApp morning summary generator.
+8. **Automatic Billing / POS Sync Webhook** — `POST /integrations/pos-sale` (protected by SHA-256-hashed per-shop `X-Shop-Key`) records live sales and deducts shelf stock automatically.
+
+---
+
+## 🌐 How to Deploy Online (Connect to the Internet)
+
+### Option A — Render Blueprint (Recommended, 3 Clicks)
+This repo includes a ready-to-use [`render.yaml`](render.yaml) Blueprint:
+
+1. Open [https://dashboard.render.com](https://dashboard.render.com) and sign in with GitHub.
+2. Click **New → Blueprint**, select this repository (`rohitvooda/retail_sales_analysis`), and click **Apply**.
+3. Render automatically provisions **PostgreSQL 16**, generates a secure `JWT_SECRET_KEY`, builds the **Docker** image, and deploys your live **HTTPS** URL!
+4. After deploy:
+   - Open `https://<your-api-url>/` to see the **3D landing page**.
+   - Open `https://<your-api-url>/app` on **any Android, iPhone, or laptop anywhere**.
+   - *(Optional)* Set `REDIS_URL` from a free [Upstash Redis](https://upstash.com) database for live caching & rate limiting.
+   - *(Note)* On Render’s free tier, services sleep after inactivity and Postgres expires after 30 days — upgrade to paid tiers before onboarding paying customers.
+
+### Option B — Docker Compose (VPS / Cloud VM / Local Full Stack)
+```bash
+cp .env.example .env
+# Edit .env with strong POSTGRES_PASSWORD and JWT_SECRET_KEY values
+docker compose up --build -d
+```
+Services started:
+- **Commercial Site & Store App + API:** `http://localhost:8000/` and `http://localhost:8000/app`
+- **API Docs (Swagger):** `http://localhost:8000/docs`
+- **Streamlit Analytics Dashboard:** `http://localhost:8501`
+- **PostgreSQL 16:** port `5434` (configurable via `POSTGRES_PORT`)
+- **Redis 7:** port `6380` (configurable via `REDIS_PORT`)
+
+See [`DEPLOYMENT.md`](DEPLOYMENT.md) for HTTPS reverse proxy, backups, PostgreSQL Row-Level Security (`src/backend/postgres_rls.sql`), and production checklist.
+
+---
+
+## 📱 How to Use the App After Deploying
+
+1. **Open the live link** (`https://your-domain/` on any phone or desktop).
+2. **Create your shop account** — click **Start Free Trial**, enter your shop name, email, password, and usual supplier delivery days.
+   - *Just want to explore?* Click **Preview Live App** or **Load Sample Store** to populate 8 products, suppliers, and expiry batches immediately.
+3. **Upload your store data (`Add Data`):**
+   - Upload your daily **Sales CSV** (`date`, `sku`, `sales`, optional `price`, `category`, `is_event`). Common Excel/POS column names (`sale_date`, `item_id`, `qty`, `unit_price`) are auto-mapped.
+   - Upload your **Stock CSV** (`sku`, `on_hand`, `on_order`, `lead_time_days`).
+4. **Refresh & check your Order List (`Order List`):**
+   - Tap **Refresh List** to generate your 28-day forecast and restock queue.
+   - Walk your aisles with your phone and tap **`−5 / −1 / +1 / +5`** to correct real shelf counts live.
+   - Open **Send to Suppliers** → tap **Open in WhatsApp to Send** for prefilled supplier orders.
+   - Open **Budget Plan** → enter your weekly cash limit (e.g. `₹20,000`) to see what to buy now vs hold.
+5. **Track Expiry & Daily Alerts (`Expiry & Alerts`):**
+   - Log batch expiry dates for pharmacy, dairy, or bakery items.
+   - Tap **Prepare Morning WhatsApp Summary** for a daily digest message.
+6. **Check Trends & Reports (`Home`, `Demand`, `Reports`):**
+   - Monitor live store pace, upcoming Indian festivals, category mix, and download clean CSV reports anytime.
+7. **Automate Sales Sync (`Account → Connect Billing`):**
+   - Generate your private **Store Sync Key** and point your POS/billing webhook to `POST /integrations/pos-sale` with header `X-Shop-Key`.
+8. **Access from any device:**
+   - Sign in with the same email & password on your phone, tablet, or manager’s laptop — every device sees the exact same live PostgreSQL data securely isolated to your shop.
+
+---
+
+## 💻 Local Development & Tests
+
+```powershell
+# 1. Install dependencies
+python -m pip install -r requirements.txt
+
+# 2. Run the full automated test suite (22 tests)
+python -m pytest -v
+
+# 3. Run the 3-fold rolling-origin ML benchmark & update Model Card
+python benchmark.py --horizon 28 --folds 3
+
+# 4. Run the unified web + API server (defaults to SQLite if DATABASE_URL unset)
+python -m uvicorn src.backend.main:app --host 0.0.0.0 --port 8000
+```
+
+Open `http://127.0.0.1:8000` (landing site) or `http://127.0.0.1:8000/app` (store app).
+
+### Kaggle M5 Demo Pipeline (Optional)
+Download `calendar.csv`, `sell_prices.csv`, and `sales_train_evaluation.csv` (or `sales_train_validation.csv`) from Kaggle into `./data/`, then:
+```powershell
+python prepare.py --store CA_1
+python train.py --input artifacts/data/m5_ca_1.parquet --horizon 28
+python benchmark.py --horizon 28 --folds 3
+```
+*Check Kaggle’s M5 competition rules before any commercial use; real customers must use their own sales data.*
+
+---
+
+## 💼 Business Model (Pilot Assumptions)
+
+| Plan | Price / Store / Mo* | Max Products | Max Stores | Highlights |
+|---|---:|---:|---:|---|
+| **Starter** | ₹999 | 100 | 1 | Daily Order List, expiry alerts, budget planner |
+| **Growth** | ₹1,999 | 1,000 | 3 | Billing sync, festival/weather tips, full reports |
+| **Pro** | ₹2,999 | 10,000 | 10 | Multi-branch access, priority onboarding, custom digests |
+
+*\*Pricing figures are assumptions to test with early customers, not validated market rates. Billing inside the app runs strictly in **test mode** (`PAYMENT_MODE=test`) with HMAC-signed simulated webhooks — no real money is ever charged.*
+
+---
+
+## 🔒 Security & Multi-Tenancy
+
+- Every business table and query is strictly scoped by `shop_id` (proven by automated cross-tenant isolation tests in `tests/test_multi_shop.py`, `tests/test_analytics.py`, and `tests/test_realtime_features.py`).
+- Defense-in-depth **PostgreSQL Row-Level Security** script included at [`src/backend/postgres_rls.sql`](src/backend/postgres_rls.sql).
+- `bcrypt` password hashing, JWT bearer auth, Redis sign-in rate limiting, SHA-256-hashed POS sync keys, and zero secrets in code (`.env` is gitignored).
+
+---
+
+## 📚 Project Documentation
+
+- [`RESUME_GUIDE.md`](RESUME_GUIDE.md) — Resume bullet points, ML deep-dive, and interview talking points
+- [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) — Exact measured 3-fold benchmark metrics & feature importances
+- [`DECISIONS.md`](DECISIONS.md) — Architecture & engineering decision log (`D001`–`D009`)
+- [`DEPLOYMENT.md`](DEPLOYMENT.md) — Production deployment, RLS, backups & monitoring checklist
+
+### Repository Structure
+```text
+├── src/
+│   ├── web/                    # Three.js + GSAP + Lenis site (index.html) & store app (app.html)
+│   ├── frontend/               # Alternate Streamlit dashboard & PWA manifest.json
+│   ├── backend/                # FastAPI, SQLAlchemy 2.0, Redis cache, storage, billing, scheduler, RLS
+│   ├── forecasting/            # Metrics, leak-free features, baselines, LightGBM quantiles, benchmark
+│   ├── reorder/                # Reorder formula engine & SIMULATED stock backtester
+│   ├── monitoring/drift.py     # PSI & mean-shift data drift detector
+│   └── data/prepare.py         # Kaggle M5 CA_1 loader & reshaper
+├── docs/
+│   ├── images/                 # Verified app screenshots rendered in this README
+│   └── MODEL_CARD.md           # Rolling-origin ML benchmark report
+├── tests/                      # 22 unit, E2E, multi-shop isolation, billing & real-time tests
+├── prepare.py · train.py · benchmark.py
+├── Dockerfile · docker-compose.yml · render.yaml · .env.example
+└── SQL - Retail Sales Analysis_utf .csv · sql_query_p1.sql  # Preserved legacy SQL project files
+```
+
+---
+
+<div align="center">
+  Built for real retail shops — designed to show end-to-end <b>Applied ML + Full-Stack Systems Engineering</b>.<br/>
+  <sub>Original PostgreSQL transactional SQL analysis files (<code>SQL - Retail Sales Analysis_utf .csv</code> &amp; <code>sql_query_p1.sql</code>) are preserved intact in the repo root.</sub>
+</div>

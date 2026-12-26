@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06201d" />
+  <title>ShelfSense — Never Run Out. Never Overbuy.</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #051c19;
+      --bg-dark-2: #0a2e29;
+      --ivory: #f6f4ef;
+      --card: #ffffff;
+      --ink: #0c1f1c;
+      --muted: #526762;
+      --line: rgba(12, 31, 28, 0.1);
+      --teal: #0f766e;
+      --mint: #2dd4bf;
+      --amber: #d97706;
+      --gold: #f5b942;
+      --coral: #e11d48;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: auto; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--ivory);
+      color: var(--ink);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.03em;
+    }
+
+    /* Subtle tactile paper grain overlay */
+    .grain {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      opacity: 0.035;
+      background-image: radial-gradient(#0c1f1c 0.65px, transparent 0.65px);
+      background-size: 16px 16px;
+    }
+
+    /* Floating glass nav */
+    .nav {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1180px, calc(100% - 28px));
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px 10px 20px;
+      border-radius: 999px;
+      background: rgba(6, 32, 29, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .nav.scrolled {
+      background: rgba(6, 32, 29, 0.92);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+    }
+    .logo-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2dd4bf, #0f766e);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(45, 212, 191, 0.35);
+      font-size: 16px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border-radius: 999px;
+      padding: 11px 20px;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-ghost {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.1); }
+    .btn-primary {
+      background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%);
+      color: #05201c;
+      box-shadow: 0 10px 26px rgba(45, 212, 191, 0.28);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(45, 212, 191, 0.4); }
+    .btn-dark {
+      background: var(--ink);
+      color: #fff;
+    }
+    .btn-dark:hover { background: var(--teal); transform: translateY(-1px); }
+    .btn-outline {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid rgba(12, 31, 28, 0.16);
+    }
+    .btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+
+    /* Hero with Three.js canvas */
+    .hero {
+      position: relative;
+      min-height: 100svh;
+      background:
+        radial-gradient(ellipse 80% 60% at 75% 40%, rgba(45, 212, 191, 0.18), transparent 60%),
+        radial-gradient(ellipse 50% 45% at 15% 80%, rgba(245, 185, 66, 0.12), transparent 60%),
+        linear-gradient(160deg, #041614 0%, #072924 55%, #0c3b34 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      padding: 112px 20px 64px;
+    }
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0.92;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(45, 212, 191, 0.12);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #99f6e4;
+      margin-bottom: 22px;
+    }
+    .eyebrow .dot {
+      width: 7px; height: 7px; border-radius: 999px;
+      background: #2dd4bf;
+      box-shadow: 0 0 10px #2dd4bf;
+    }
+    .hero h1 {
+      font-size: clamp(2.55rem, 6vw, 4.7rem);
+      font-weight: 800;
+      line-height: 1.02;
+      margin-bottom: 20px;
+    }
+    .hero h1 .accent {
+      background: linear-gradient(120deg, #5eead4, #f5b942);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero-lead {
+      font-size: clamp(1.02rem, 1.5vw, 1.2rem);
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.78);
+      max-width: 530px;
+      margin-bottom: 30px;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .hero-trust {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* Floating glass product card over 3D scene */
+    .hero-card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 26px;
+      padding: 22px;
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.35);
+      max-width: 390px;
+      margin-left: auto;
+    }
+    .hc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .hc-title { font-weight: 700; font-size: 0.96rem; }
+    .hc-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.2);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+    .hc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 9px;
+    }
+    .hc-row strong { display: block; font-size: 0.9rem; }
+    .hc-row small { color: rgba(255, 255, 255, 0.62); font-size: 0.76rem; }
+    .hc-qty {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #5eead4;
+    }
+    .hc-foot {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    /* Editorial sections */
+    .section {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 88px 20px;
+    }
+    .sec-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+    .sec-title {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.08;
+      margin-bottom: 14px;
+      max-width: 720px;
+    }
+    .sec-sub {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      max-width: 610px;
+      margin-bottom: 42px;
+    }
+
+    /* Problem -> Solution strip */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .tile {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(12, 31, 28, 0.045);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .tile:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 22px 44px rgba(12, 31, 28, 0.09);
+    }
+    .tile-dark {
+      background: linear-gradient(155deg, #072924 0%, #0f4c45 100%);
+      color: #fff;
+      border: none;
+    }
+    .tile-dark p { color: rgba(255, 255, 255, 0.78) !important; }
+    .tile-icon {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      display: grid; place-items: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+      background: #e6f4f1;
+    }
+    .tile-coral .tile-icon { background: #ffe4e6; }
+    .tile-amber .tile-icon { background: #fef3c7; }
+    .tile-dark .tile-icon { background: rgba(45, 212, 191, 0.18); }
+    .tile h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 10px; }
+    .tile p { color: var(--muted); font-size: 0.94rem; line-height: 1.6; }
+
+    /* Interactive ROI Calculator */
+    .roi-wrap {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 36px;
+      box-shadow: 0 20px 50px rgba(12, 31, 28, 0.06);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .slider-group { margin-bottom: 24px; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .slider-head span:last-child { color: var(--teal); font-weight: 800; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #0f766e;
+      height: 6px;
+      cursor: pointer;
+    }
+    .roi-result {
+      background: linear-gradient(150deg, #062521 0%, #0f4c45 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 30px;
+    }
+    .roi-big {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(2.1rem, 4vw, 3rem);
+      font-weight: 800;
+      color: #5eead4;
+      margin: 6px 0 4px;
+    }
+    .roi-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .roi-stats small { color: rgba(255, 255, 255, 0.65); font-size: 0.78rem; }
+    .roi-stats strong { display: block; font-size: 1.25rem; margin-top: 3px; }
+    .roi-note {
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.56);
+      margin-top: 16px;
+      line-height: 1.45;
+    }
+
+    /* Dark showcase band */
+    .dark-band {
+      background: linear-gradient(160deg, #051c19 0%, #0b3630 100%);
+      color: #fff;
+      padding: 88px 20px;
+    }
+    .dark-band .sec-sub { color: rgba(255, 255, 255, 0.72); }
+    .dark-band .sec-label { color: #5eead4; }
+    .dark-band-inner { width: min(1180px, 100%); margin: 0 auto; }
+
+    .step-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: rgba(45, 212, 191, 0.3);
+      line-height: 1;
+      margin-bottom: 14px;
+    }
+    .dark-tile {
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+    .dark-tile h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .dark-tile p { color: rgba(255, 255, 255, 0.72); font-size: 0.94rem; line-height: 1.6; }
+
+    /* Pricing */
+    .billing-toggle {
+      display: inline-flex;
+      background: #e6e2d8;
+      padding: 4px;
+      border-radius: 999px;
+      margin-bottom: 32px;
+    }
+    .billing-toggle button {
+      border: none;
+      background: transparent;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .billing-toggle button.active {
+      background: #fff;
+      color: var(--ink);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+    .plan {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 30px rgba(12, 31, 28, 0.04);
+    }
+    .plan.featured {
+      border: 2px solid var(--teal);
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 34%);
+      box-shadow: 0 22px 50px rgba(15, 118, 110, 0.14);
+      position: relative;
+    }
+    .plan-badge {
+      position: absolute;
+      top: -13px;
+      right: 24px;
+      background: var(--teal);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .plan-price {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin: 12px 0 4px;
+    }
+    .plan-price small { font-size: 0.9rem; font-weight: 500; color: var(--muted); }
+    .plan ul { list-style: none; margin: 22px 0 28px; flex: 1; }
+    .plan li {
+      padding: 8px 0;
+      font-size: 0.92rem;
+      color: #2f433f;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-bottom: 1px solid rgba(12, 31, 28, 0.05);
+    }
+    .check { color: var(--teal); font-weight: 800; }
+
+    /* Final CTA */
+    .cta-box {
+      background: linear-gradient(135deg, #062521 0%, #0f766e 100%);
+      color: #fff;
+      border-radius: 30px;
+      padding: 56px 32px;
+      text-align: center;
+      box-shadow: 0 26px 60px rgba(15, 118, 110, 0.22);
+    }
+    .cta-box h2 { font-size: clamp(1.9rem, 4vw, 3rem); margin-bottom: 12px; }
+    .cta-box p { color: rgba(255, 255, 255, 0.8); max-width: 560px; margin: 0 auto 28px; line-height: 1.6; }
+
+    footer {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+      padding: 28px 20px 44px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--line);
+    }
+
+    /* Auth Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(4, 22, 20, 0.68);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      color: var(--ink);
+      border-radius: 26px;
+      width: min(440px, 100%);
+      padding: 30px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.35);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      width: 34px; height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .m-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f4;
+      padding: 4px;
+      border-radius: 12px;
+      margin: 16px 0 18px;
+    }
+    .m-tabs button {
+      border: none; background: transparent;
+      padding: 9px; border-radius: 9px;
+      font-weight: 700; cursor: pointer; color: var(--muted);
+    }
+    .m-tabs button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 5px; color: #334e49; }
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd5d3;
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14); }
+    .m-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      .hero-inner, .roi-wrap { grid-template-columns: 1fr; }
+      .hero-card { margin: 0 auto; width: 100%; max-width: 440px; }
+      .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .section { padding: 60px 18px; }
+    }
+    @media (max-width: 520px) {
+      .btn-ghost { display: none; }
+      .roi-wrap { padding: 24px 18px; }
+      .hero { padding-top: 96px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+
+  <header class="nav" id="navbar">
+    <a class="logo" href="#top">
+      <span class="logo-mark">✦</span>
+      <span>ShelfSense</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#problem">Why It Pays</a>
+      <a href="#roi">Savings Calculator</a>
+      <a href="#how">How It Works</a>
+      <a href="#pricing">Pricing</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" onclick="openAuth('login')">Sign In</button>
+      <button class="btn btn-primary" onclick="openAuth('signup')">Start Free Trial</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <canvas id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-inner">
+        <div>
+          <div class="eyebrow"><span class="dot"></span>Built for Supermarkets, Pharmacies & Distributors</div>
+          <h1 class="hero-reveal">Never run out.<br/><span class="accent">Never overbuy.</span></h1>
+          <p class="hero-lead hero-reveal">
+            Turn yesterday’s sales into tomorrow’s exact order list. Protect cash from slow or expiring stock — and keep best sellers full on every shelf, straight from your phone.
+          </p>
+          <div class="hero-ctas hero-reveal">
+            <button class="btn btn-primary" onclick="openAuth('signup')">Start 6-Week Free Trial →</button>
+            <button class="btn btn-ghost" onclick="launchDemo()">Preview Live App</button>
+          </div>
+          <div class="hero-trust hero-reveal">
+            <span>✓ Works on any Android or iPhone</span>
+            <span>✓ Ready-to-send WhatsApp orders</span>
+            <span>✓ Private to every shop</span>
+          </div>
+        </div>
+
+        <div class="hero-card hero-reveal">
+          <div class="hc-head">
+            <span class="hc-title">Today’s Smart Order List</span>
+            <span class="hc-pill">3 Urgent</span>
+          </div>
+          <div class="hc-row">
+            <div><strong>Toned Milk 1L</strong><small>Runs out in 1 day · In shop: 11</small></div>
+            <span class="hc-qty">Buy 47</span>
+          </div>
+          <div class="hc-row">
+            <div><strong>Basmati Rice 5kg</strong><small>Festival rush ahead · In shop: 15</small></div>
+            <span class="hc-qty">Buy 47</span>
+          </div>
+          <div class="hc-row">
+            <div><strong>Paracetamol 500mg</strong><small>Batch expires in 18d · Discount first</small></div>
+            <span class="hc-qty" style="color:#f5b942;">Check</span>
+          </div>
+          <div class="hc-foot">
+            <span>Estimated Spend: <strong style="color:#fff;">₹28,682</strong></span>
+            <span style="color:#5eead4;font-weight:700;">Share to WhatsApp ↗</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="problem">
+      <div class="sec-label reveal">The Everyday Leak</div>
+      <h2 class="sec-title reveal">Guessing what to order quietly eats your profit.</h2>
+      <p class="sec-sub reveal">Every store loses money on both sides of the shelf. ShelfSense balances daily demand, delivery times, and cash flow automatically.</p>
+
+      <div class="grid-3">
+        <div class="tile tile-coral reveal">
+          <div class="tile-icon">🛒</div>
+          <h3>Empty Shelves = Lost Sales</h3>
+          <p>When milk, medicines, or staples sell out before your supplier arrives, shoppers walk across the street — and often don’t come back.</p>
+        </div>
+        <div class="tile tile-amber reveal">
+          <div class="tile-icon">📦</div>
+          <h3>Over-Ordering = Stuck Cash</h3>
+          <p>Buying extra “just in case” traps lakhs in slow-moving boxes and expired batches that eat directly into your margin.</p>
+        </div>
+        <div class="tile tile-dark reveal">
+          <div class="tile-icon">✨</div>
+          <h3>One Morning List = Clarity</h3>
+          <p>Open your phone and see exactly what to buy today, how much fits your weekly budget, and send orders to suppliers in one tap.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="roi" style="padding-top:10px;">
+      <div class="roi-wrap reveal">
+        <div>
+          <div class="sec-label">Interactive Business Case</div>
+          <h2 class="sec-title" style="font-size:2.1rem;margin-bottom:10px;">See what smarter ordering could save your stores.</h2>
+          <p style="color:var(--muted);font-size:0.95rem;line-height:1.55;margin-bottom:26px;">Move the sliders to match your business size. Estimates illustrate typical stockout recovery and waste reduction opportunities.</p>
+
+          <div class="slider-group">
+            <div class="slider-head"><span>Number of Stores</span><span id="out-stores">3 stores</span></div>
+            <input type="range" id="in-stores" min="1" max="50" value="3" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Monthly Sales per Store</span><span id="out-sales">₹4,00,000</span></div>
+            <input type="range" id="in-sales" min="50000" max="2000000" step="25000" value="400000" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Current Lost Sales & Expiry Waste</span><span id="out-waste">4.0%</span></div>
+            <input type="range" id="in-waste" min="1" max="10" step="0.5" value="4" />
+          </div>
+        </div>
+
+        <div class="roi-result">
+          <div style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.7);font-weight:700;">Illustrative Monthly Value Protected</div>
+          <div class="roi-big" id="roi-saved">₹16,800</div>
+          <div style="font-size:0.86rem;color:rgba(255,255,255,0.75);">Assumes recovering 35% of avoidable stockouts & waste</div>
+
+          <div class="roi-stats">
+            <div><small>Annual Potential</small><strong id="roi-year">₹2,01,600</strong></div>
+            <div><small>Growth Plan Cost</small><strong id="roi-cost">₹5,997 / mo</strong></div>
+            <div><small>Estimated Payback</small><strong id="roi-mult">2.8×</strong></div>
+            <div><small>First 4–6 Weeks</small><strong>Free Pilot</strong></div>
+          </div>
+          <p class="roi-note">Illustrative business assumptions only — not guaranteed results. Real ROI is measured before and after your 4–6 week free pilot using your own sales exports.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="dark-band" id="how">
+      <div class="dark-band-inner">
+        <div class="sec-label reveal">Built for Real Busy Owners</div>
+        <h2 class="sec-title reveal">Up and running in 3 simple steps.</h2>
+        <p class="sec-sub reveal">No complicated training. No messy spreadsheets. Works smoothly on any phone in your shop.</p>
+
+        <div class="grid-3">
+          <div class="dark-tile reveal">
+            <div class="step-num">01</div>
+            <h3>Drop Your Sales Sheet</h3>
+            <p>Upload your regular Excel/CSV billing export — or connect your counter billing software directly for automatic daily updates.</p>
+          </div>
+          <div class="dark-tile reveal">
+            <div class="step-num">02</div>
+            <h3>We Read Buying Patterns</h3>
+            <p>Weekend rushes, upcoming festivals, weather shifts, supplier delivery days, and expiry dates are all factored in automatically.</p>
+          </div>
+          <div class="dark-tile reveal">
+            <div class="step-num">03</div>
+            <h3>Approve & Send Orders</h3>
+            <p>Check your morning list, tweak shelf counts with one tap, fit orders to your weekly cash budget, and share straight on WhatsApp.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="sec-label reveal">Who Buys ShelfSense</div>
+      <h2 class="sec-title reveal">Purpose-built for fast-moving retail.</h2>
+      <p class="sec-sub reveal">Start narrow where stockouts and expiry hurt most, then roll out across every branch.</p>
+
+      <div class="grid-4">
+        <div class="tile reveal">
+          <div class="tile-icon">💊</div>
+          <h3>Pharmacies</h3>
+          <p>Batch expiry warnings stop dead stock before it expires while keeping essential medicines always available.</p>
+        </div>
+        <div class="tile reveal">
+          <div class="tile-icon">🥬</div>
+          <h3>Supermarkets</h3>
+          <p>Weekend and festival-aware restock plans for dairy, staples, bakery, and high-turn groceries.</p>
+        </div>
+        <div class="tile reveal">
+          <div class="tile-icon">🚚</div>
+          <h3>Distributors</h3>
+          <p>Track retailer demand patterns and purchase across suppliers without tying up working capital.</p>
+        </div>
+        <div class="tile reveal">
+          <div class="tile-icon">📱</div>
+          <h3>Online Sellers</h3>
+          <p>Balance safety stock against supplier lead times so ad spend never sends buyers to out-of-stock listings.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pricing" style="padding-top:10px;">
+      <div style="text-align:center;max-width:640px;margin:0 auto 24px;">
+        <div class="sec-label">Simple Monthly Pricing</div>
+        <h2 class="sec-title" style="margin:0 auto 10px;">Clear plans that grow with your stores.</h2>
+        <p style="color:var(--muted);font-size:0.98rem;">Start with a <strong>free 4–6 week trial</strong> using your own store data. Pricing below reflects pilot assumptions to test with early customers.</p>
+      </div>
+
+      <div style="text-align:center;">
+        <div class="billing-toggle">
+          <button id="tog-mo" class="active" onclick="setBilling('mo')">Monthly</button>
+          <button id="tog-yr" onclick="setBilling('yr')">Annual · Save 20%</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="plan reveal">
+          <h3>Starter</h3>
+          <p style="color:var(--muted);font-size:0.88rem;margin-top:4px;">For single neighborhood stores</p>
+          <div class="plan-price"><span data-mo="999" data-yr="799">₹999</span> <small>/ store / mo</small></div>
+          <ul>
+            <li><span class="check">✓</span> Up to 100 products</li>
+            <li><span class="check">✓</span> Daily Order List & WhatsApp share</li>
+            <li><span class="check">✓</span> Batch expiry alerts</li>
+            <li><span class="check">✓</span> Weekly cash budget planner</li>
+          </ul>
+          <button class="btn btn-outline" onclick="openAuth('signup')">Start Free Trial</button>
+        </div>
+
+        <div class="plan featured reveal">
+          <span class="plan-badge">Most Popular</span>
+          <h3>Growth</h3>
+          <p style="color:var(--muted);font-size:0.88rem;margin-top:4px;">For busy supermarkets & pharmacies</p>
+          <div class="plan-price"><span data-mo="1,999" data-yr="1,599">₹1,999</span> <small>/ store / mo</small></div>
+          <ul>
+            <li><span class="check">✓</span> Up to 1,000 products</li>
+            <li><span class="check">✓</span> Up to 3 connected stores</li>
+            <li><span class="check">✓</span> Automatic billing software sync</li>
+            <li><span class="check">✓</span> Festival & weather demand tips</li>
+            <li><span class="check">✓</span> Full sales & category reports</li>
+          </ul>
+          <button class="btn btn-dark" onclick="openAuth('signup')">Start Free Trial →</button>
+        </div>
+
+        <div class="plan reveal">
+          <h3>Pro</h3>
+          <p style="color:var(--muted);font-size:0.88rem;margin-top:4px;">For multi-branch chains & distributors</p>
+          <div class="plan-price"><span data-mo="2,999" data-yr="2,399">₹2,999</span> <small>/ store / mo</small></div>
+          <ul>
+            <li><span class="check">✓</span> Up to 10,000 products</li>
+            <li><span class="check">✓</span> Up to 10 connected stores</li>
+            <li><span class="check">✓</span> Priority onboarding & setup</li>
+            <li><span class="check">✓</span> Team access across all phones</li>
+            <li><span class="check">✓</span> Custom morning digest alerts</li>
+          </ul>
+          <button class="btn btn-outline" onclick="openAuth('signup')">Talk to Sales / Trial</button>
+        </div>
+      </div>
+      <p style="text-align:center;color:var(--muted);font-size:0.78rem;margin-top:20px;">*Pricing tiers are pilot assumptions to validate with customers, not market rates. Billing inside this app runs in preview mode only (no real charges).</p>
+    </section>
+
+    <section class="section" style="padding-top:12px;">
+      <div class="cta-box reveal">
+        <h2 class="display">Ready to stop guessing every morning?</h2>
+        <p>Launch the interactive sample store in one click, or create your own shop account and test ShelfSense free for 6 weeks.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+          <button class="btn btn-primary" onclick="openAuth('signup')">Create Free Shop Account →</button>
+          <button class="btn btn-ghost" onclick="openAuth('login')">Sign In to Existing Shop</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span><strong>ShelfSense</strong> — Smart Restock for Modern Retail</span>
+    <span>Private & secure per store · Preview billing mode</span>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeAuth()">×</button>
+      <h3 class="display" id="m-title" style="font-size:1.5rem;">Welcome back</h3>
+      <p style="color:var(--muted);font-size:0.86rem;margin-top:4px;" id="m-sub">Sign in to check today’s order list from any device.</p>
+
+      <div class="m-tabs">
+        <button id="mt-login" class="active" onclick="switchAuthTab('login')">Sign In</button>
+        <button id="mt-signup" onclick="switchAuthTab('signup')">Create Shop</button>
+      </div>
+
+      <div class="m-error" id="m-error"></div>
+
+      <form id="form-login" onsubmit="submitLogin(event)">
+        <div class="field"><label>Email Address</label><input type="email" id="l-email" required placeholder="owner@yourshop.com" /></div>
+        <div class="field"><label>Password</label><input type="password" id="l-pass" required placeholder="Enter your password" /></div>
+        <button class="btn btn-dark" style="width:100%;margin-top:6px;padding:13px;" type="submit" id="l-btn">Sign In</button>
+        <button class="btn btn-outline" style="width:100%;margin-top:10px;padding:12px;" type="button" onclick="launchDemo()">Try Instant Demo Account</button>
+      </form>
+
+      <form id="form-signup" style="display:none;" onsubmit="submitSignup(event)">
+        <div class="field"><label>Shop Name</label><input type="text" id="s-shop" required minlength="2" placeholder="Lakshmi Super Mart" /></div>
+        <div class="field"><label>Your Full Name</label><input type="text" id="s-name" required minlength="2" placeholder="Rajesh Kumar" /></div>
+        <div class="field"><label>Email Address</label><input type="email" id="s-email" required placeholder="you@gmail.com" /></div>
+        <div class="field"><label>Create Password (8+ chars)</label><input type="password" id="s-pass" required minlength="8" placeholder="At least 8 characters" /></div>
+        <button class="btn btn-dark" style="width:100%;margin-top:6px;padding:13px;" type="submit" id="s-btn">Create My Free Shop →</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Smooth Scroll (Lenis) + Animation (GSAP) + 3D Hero (Three.js) -->
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script>
+    // 1. Sticky navbar state
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    // 2. Smooth inertia scrolling (Lenis)
+    if (window.Lenis && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const lenis = new Lenis({ duration: 1.1, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+      function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+      requestAnimationFrame(raf);
+      if (window.ScrollTrigger) {
+        lenis.on('scroll', ScrollTrigger.update);
+      }
+    }
+
+    // 3. GSAP + ScrollTrigger choreography
+    if (window.gsap) {
+      gsap.from('.hero-reveal', {
+        y: 34, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', clearProps: 'transform'
+      });
+      if (window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+        document.querySelectorAll('.reveal').forEach((el) => {
+          gsap.from(el, {
+            y: 28, opacity: 0, duration: 0.75, ease: 'power2.out', clearProps: 'transform',
+            scrollTrigger: { trigger: el, start: 'top 86%', once: true }
+          });
+        });
+      }
+    }
+
+    // 4. Three.js Interactive 3D Smart-Inventory Sculpture
+    (function initHero3D() {
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas || !window.THREE) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x051c19, 0.045);
+
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      camera.position.set(0, 1.6, 11.5);
+
+      const group = new THREE.Group();
+      group.position.set(2.4, -0.2, 0);
+      scene.add(group);
+
+      // Studio lighting
+      scene.add(new THREE.AmbientLight(0xd1fae5, 0.55));
+      const keyLight = new THREE.DirectionalLight(0x5eead4, 1.8);
+      keyLight.position.set(6, 9, 8);
+      scene.add(keyLight);
+      const rimLight = new THREE.PointLight(0xf5b942, 2.1, 26);
+      rimLight.position.set(-5, 3, 4);
+      scene.add(rimLight);
+
+      // Smart stacked inventory cubes representing dynamic stock levels
+      const geo = new THREE.BoxGeometry(0.66, 1, 0.66);
+      const bars = [];
+      const colors = [0x2dd4bf, 0x14b8a6, 0x0f766e, 0xf5b942, 0x5eead4];
+      for (let x = -3; x <= 3; x++) {
+        for (let z = -2; z <= 2; z++) {
+          const mat = new THREE.MeshPhysicalMaterial({
+            color: colors[(Math.abs(x * 3 + z)) % colors.length],
+            metalness: 0.25,
+            roughness: 0.22,
+            transparent: true,
+            opacity: 0.84,
+            reflectivity: 0.9,
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(x * 0.96, 0, z * 0.96);
+          const baseH = 0.6 + Math.abs(Math.sin(x * 0.7 + z * 0.9)) * 2.1;
+          mesh.scale.y = baseH;
+          mesh.userData = { baseH, phase: x * 0.55 + z * 0.75 };
+          group.add(mesh);
+          bars.push(mesh);
+        }
+      }
+
+      // Orbiting particle demand points
+      const pCount = 120;
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 20;
+        pPos[i * 3 + 1] = (Math.random() - 0.5) * 10;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 12;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const pMat = new THREE.PointsMaterial({ color: 0x99f6e4, size: 0.055, transparent: true, opacity: 0.55 });
+      const stars = new THREE.Points(pGeo, pMat);
+      scene.add(stars);
+
+      let targetRx = 0.34, targetRy = -0.58;
+      window.addEventListener('pointermove', (e) => {
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = (e.clientY / window.innerHeight) * 2 - 1;
+        targetRy = -0.58 + nx * 0.25;
+        targetRx = 0.34 + ny * 0.14;
+      }, { passive: true });
+
+      function resize() {
+        const w = canvas.clientWidth || window.innerWidth;
+        const h = canvas.clientHeight || window.innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        group.position.x = w < 960 ? 0 : 2.3;
+        group.position.y = w < 960 ? -0.6 : -0.15;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        group.rotation.y += (targetRy + Math.sin(t * 0.22) * 0.14 - group.rotation.y) * 0.04;
+        group.rotation.x += (targetRx - group.rotation.x) * 0.04;
+        for (const b of bars) {
+          const h = b.userData.baseH + Math.sin(t * 1.45 + b.userData.phase) * 0.42;
+          b.scale.y = Math.max(0.25, h);
+          b.position.y = b.scale.y * 0.5 - 1.2;
+        }
+        stars.rotation.y = t * 0.03;
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    // 5. Interactive ROI Calculator
+    const fmtINR = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+    function updateROI() {
+      const stores = +document.getElementById('in-stores').value;
+      const sales = +document.getElementById('in-sales').value;
+      const waste = +document.getElementById('in-waste').value;
+      document.getElementById('out-stores').textContent = stores + (stores === 1 ? ' store' : ' stores');
+      document.getElementById('out-sales').textContent = fmtINR(sales);
+      document.getElementById('out-waste').textContent = waste.toFixed(1) + '%';
+
+      const saved = stores * sales * (waste / 100) * 0.35;
+      const cost = stores * 1999;
+      document.getElementById('roi-saved').textContent = fmtINR(saved);
+      document.getElementById('roi-year').textContent = fmtINR(saved * 12);
+      document.getElementById('roi-cost').textContent = fmtINR(cost) + ' / mo';
+      document.getElementById('roi-mult').textContent = (saved / cost).toFixed(1) + '×';
+    }
+    ['in-stores', 'in-sales', 'in-waste'].forEach((id) => document.getElementById(id).addEventListener('input', updateROI));
+    updateROI();
+
+    // 6. Billing toggle
+    function setBilling(mode) {
+      document.getElementById('tog-mo').classList.toggle('active', mode === 'mo');
+      document.getElementById('tog-yr').classList.toggle('active', mode === 'yr');
+      document.querySelectorAll('[data-mo]').forEach((el) => {
+        el.textContent = '₹' + el.getAttribute(mode === 'mo' ? 'data-mo' : 'data-yr');
+      });
+    }
+
+    // 7. Auth Modal wired to live FastAPI backend
+    const modal = document.getElementById('auth-modal');
+    function openAuth(mode) { modal.classList.add('open'); switchAuthTab(mode); }
+    function closeAuth() { modal.classList.remove('open'); }
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeAuth(); });
+    function showErr(msg) {
+      const box = document.getElementById('m-error');
+      box.textContent = msg; box.style.display = msg ? 'block' : 'none';
+    }
+    function switchAuthTab(mode) {
+      showErr('');
+      const isLogin = mode === 'login';
+      document.getElementById('mt-login').classList.toggle('active', isLogin);
+      document.getElementById('mt-signup').classList.toggle('active', !isLogin);
+      document.getElementById('form-login').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('form-signup').style.display = isLogin ? 'none' : 'block';
+      document.getElementById('m-title').textContent = isLogin ? 'Welcome back' : 'Create your free shop';
+      document.getElementById('m-sub').textContent = isLogin ? 'Sign in to view today’s order list from any device.' : 'Start your 6-week free trial in under a minute.';
+    }
+    function friendlyErr(detail) {
+      if (Array.isArray(detail) && detail.length) {
+        const m = String(detail[0].msg || '').toLowerCase();
+        if (m.includes('email')) return 'Please enter a valid email address.';
+        if (m.includes('8')) return 'Password must be at least 8 characters long.';
+      }
+      return typeof detail === 'string' ? detail : 'Please check your details and try again.';
+    }
+    async function submitLogin(e) {
+      e.preventDefault(); showErr('');
+      const btn = document.getElementById('l-btn'); btn.textContent = 'Signing in...'; btn.disabled = true;
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: document.getElementById('l-email').value.trim(), password: document.getElementById('l-pass').value })
+        });
+        const data = await res.json();
+        if (!res.ok) { showErr(friendlyErr(data.detail)); return; }
+        localStorage.setItem('ss_token', data.access_token);
+        localStorage.setItem('ss_user', JSON.stringify(data.user));
+        localStorage.setItem('ss_shop', JSON.stringify(data.shop));
+        window.location.href = '/app';
+      } catch { showErr('Could not reach server. Please try again.'); }
+      finally { btn.textContent = 'Sign In'; btn.disabled = false; }
+    }
+    async function submitSignup(e) {
+      e.preventDefault(); showErr('');
+      const btn = document.getElementById('s-btn'); btn.textContent = 'Creating shop...'; btn.disabled = true;
+      try {
+        const res = await fetch('/auth/signup', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            shop_name: document.getElementById('s-shop').value.trim(),
+            full_name: document.getElementById('s-name').value.trim(),
+            email: document.getElementById('s-email').value.trim(),
+            password: document.getElementById('s-pass').value,
+            default_lead_time_days: 7, default_service_level: 0.90
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) { showErr(friendlyErr(data.detail)); return; }
+        localStorage.setItem('ss_token', data.access_token);
+        localStorage.setItem('ss_user', JSON.stringify(data.user));
+        localStorage.setItem('ss_shop', JSON.stringify(data.shop));
+        window.location.href = '/app';
+      } catch { showErr('Could not reach server. Please try again.'); }
+      finally { btn.textContent = 'Create My Free Shop →'; btn.disabled = false; }
+    }
+    async function launchDemo() {
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'preview@shelfsense.com', password: 'PreviewPassword123!' })
+        });
+        if (!res.ok) { openAuth('login'); showErr('Could not open demo account. Please sign in manually.'); return; }
+        const data = await res.json();
+        localStorage.setItem('ss_token', data.access_token);
+        localStorage.setItem('ss_user', JSON.stringify(data.user));
+        localStorage.setItem('ss_shop', JSON.stringify(data.shop));
+        window.location.href = '/app';
+      } catch {
+        openAuth('login');
+        showErr('Could not reach server. Please try again.');
+      }
+    }
+  </script>
+</body>
+</html>
