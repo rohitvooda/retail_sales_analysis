@@ -5,6 +5,9 @@
 **Never run out. Never overbuy.**  
 A full-stack, multi-tenant retail ML SaaS platform that turns past sales, stock counts, supplier lead times, festivals, and expiry dates into a clear daily **Order List** — ready on any phone or desktop.
 
+### 🚀 [Live 3D Website →](https://shelfsense-api-v0k4.onrender.com/) &nbsp;|&nbsp; [Open Live Store App →](https://shelfsense-api-v0k4.onrender.com/app) &nbsp;|&nbsp; [API Docs →](https://shelfsense-api-v0k4.onrender.com/docs)
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Online-16a34a?style=flat-square&logo=render&logoColor=white)](https://shelfsense-api-v0k4.onrender.com/)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-0f766e?style=flat-square&logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-Backend-059669?style=flat-square&logo=fastapi&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-1e40af?style=flat-square&logo=postgresql&logoColor=white)
