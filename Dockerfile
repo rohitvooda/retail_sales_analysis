@@ -20,5 +20,5 @@ COPY prepare.py train.py ./
 
 RUN mkdir -p /app/artifacts /app/data
 
-# Default command runs the FastAPI backend; docker-compose overrides for Streamlit
-CMD ["uvicorn", "src.backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Default command runs the FastAPI backend; honors cloud-assigned PORT (Render/Railway/Fly)
+CMD ["sh", "-c", "uvicorn src.backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
