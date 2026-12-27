@@ -1,14 +1,8 @@
-# Render Blueprint for one-click cloud deployment (Free/Starter tiers).
+# Render Blueprint for one-click cloud deployment (Free tier compatible).
 # Open https://render.com/deploy?repo=https://github.com/rohitvooda/retail_sales_analysis
-# Serves the Three.js 3D landing site (/), full mobile/desktop store app (/app),
-# and FastAPI backend + WebSockets on a single HTTPS URL backed by PostgreSQL 16.
-
-databases:
-  - name: shelfsense-db
-    databaseName: shelfsense
-    user: shelfsense
-    plan: free
-    postgresMajorVersion: "16"
+# Note: Omits a Render free Postgres database because Render allows only 1 free DB per account.
+# Starts immediately with SQLite, and supports any external PostgreSQL URL (Neon / Supabase /
+# existing Render Postgres) by setting DATABASE_URL in the Render Environment tab.
 
 services:
   - type: web
@@ -23,9 +17,7 @@ services:
       - key: LOG_FORMAT
         value: json
       - key: DATABASE_URL
-        fromDatabase:
-          name: shelfsense-db
-          property: connectionString
+        value: sqlite:///./artifacts/shelfsense.db
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: PAYMENT_MODE
